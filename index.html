@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Piano 84-Day Journey</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#657084;--line:#e4e8f0;--accent:#4f46e5;--accent2:#eef2ff;--green:#15803d;--shadow:0 6px 24px rgba(20,30,50,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+header{background:#111827;color:#fff;padding:20px max(18px,env(safe-area-inset-left)) 18px max(18px,env(safe-area-inset-right));position:sticky;top:0;z-index:10}
+.header-inner{max-width:1050px;margin:auto}.title{font-size:24px;font-weight:800}.subtitle{opacity:.78;font-size:14px;margin-top:3px}
+.progressbar{height:10px;background:#374151;border-radius:99px;margin-top:15px;overflow:hidden}.progressbar>div{height:100%;background:#a5b4fc;width:0%;transition:.25s}.topline{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:#d1d5db}
+main{max-width:1050px;margin:auto;padding:18px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,select,input,textarea{font:inherit}button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 13px;border-radius:10px;font-weight:700;cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:white}button.danger{color:#b91c1c}
+.grid{display:grid;grid-template-columns:280px 1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+.weeks{max-height:70vh;overflow:auto}.week{margin-bottom:12px}.week h3{font-size:14px;margin:4px 0 8px;color:var(--muted)}
+.daybtn{width:100%;display:flex;justify-content:space-between;text-align:left;margin:5px 0;padding:9px 10px}.daybtn.active{border-color:var(--accent);background:var(--accent2)}.daybtn.done{border-left:4px solid var(--green)}.daynum{font-weight:800}.check{color:var(--green);font-weight:900}
+h1{font-size:26px;margin:0 0 5px}.goal{color:var(--muted);margin:0 0 16px}.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}.task input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.section-title{font-size:16px;font-weight:800;margin:20px 0 8px}.resource{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);padding:11px;border-radius:10px;margin:7px 0}.resource a{color:var(--accent);font-weight:700;text-decoration:none}.tag{font-size:11px;background:#f1f5f9;color:#475569;padding:3px 7px;border-radius:99px;white-space:nowrap}
+textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;background:#fafbfc}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}.stat strong{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}.tip{background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:11px;font-size:13px;margin-top:14px}
+@media(max-width:760px){header{position:relative}.grid{grid-template-columns:1fr}.weeks{max-height:none}.stats{grid-template-columns:repeat(3,1fr)}main{padding:12px}.card{padding:14px}.resource{align-items:flex-start;flex-direction:column;gap:5px}}
+
+/* V2 enhancements */
+.hero{background:linear-gradient(135deg,#111827,#312e81);color:white;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.hero h2{margin:0 0 6px;font-size:22px}.hero p{margin:0;color:#dbeafe;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.timer-display{font-size:28px;font-variant-numeric:tabular-nums;font-weight:800;min-width:90px}
+.keyboard{display:flex;height:150px;position:relative;user-select:none;touch-action:none;margin-top:10px;overflow:hidden;border-radius:10px}
+.white{background:#fff;border:1px solid #cbd5e1;flex:1;position:relative;border-radius:0 0 7px 7px;min-width:32px}
+.white span{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:11px;color:#64748b}
+.black{position:absolute;top:0;height:92px;width:7%;background:#111827;border-radius:0 0 5px 5px;z-index:2;box-shadow:0 3px 5px #0004}
+.white.active,.black.active{background:#c7d2fe}
+.achievements{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.badge{border:1px solid var(--line);border-radius:12px;padding:10px}.badge.locked{opacity:.42;filter:grayscale(1)}.badge b{display:block}.badge span{font-size:11px;color:var(--muted)}
+.focus-mode{position:fixed;inset:0;background:#0b1020;color:white;z-index:100;display:none;padding:24px;overflow:auto}.focus-mode.open{display:block}.focus-inner{max-width:760px;margin:auto}.focus-mode h1{font-size:34px}.focus-task{font-size:20px;margin:12px 0}.focus-mode button{margin-right:8px}
+@media(max-width:760px){.keyboard{height:125px}.black{height:78px}.achievements{grid-template-columns:1fr}}
+
+</head>
+<body>
+<header><div class="header-inner">
+  <div class="title">🎹 Piano 84-Day Journey</div>
+  <div class="subtitle">Beginner → blues → rock → jazz • 100% free resources</div>
+  <div class="progressbar"><div id="overallBar"></div></div>
+  <div class="topline"><span id="overallText">0 / 84 days</span><span id="percent">0%</span></div>
+</div></header>
+
+<main>
+<div class="hero">
+  <h2>🎹 Make today count</h2>
+  <p id="heroText">Small, consistent practice beats occasional marathon sessions.</p>
+  <div class="actions">
+    <button class="primary" onclick="openFocus()">▶ Start today's lesson</button>
+    <button onclick="showKeyboard()">🎹 Practice keyboard</button>
+    <button onclick="showAchievements()">🏆 Achievements</button>
+  </div>
+</div>
+<div class="toolbar">
+  <button class="primary" onclick="goToday()">📍 Today</button>
+  <button onclick="previousDay()">← Previous</button>
+  <button onclick="nextDay()">Next →</button>
+  <button onclick="window.print()">🖨️ Print</button>
+  <button class="danger" onclick="resetProgress()">Reset progress</button>
+</div>
+<div class="stats">
+  <div class="stat"><strong id="doneStat">0</strong><span>Days completed</span></div>
+  <div class="stat"><strong id="taskStat">0%</strong><span>Task completion</span></div>
+  <div class="stat"><strong id="streakStat">0</strong><span>Current streak</span></div>
+</div>
+
+<div class="grid">
+  <aside class="card weeks"><div id="weekList"></div></aside>
+  <section class="card" id="lesson"></section>
+</div>
+
+<div class="focus-mode" id="focusMode">
+ <div class="focus-inner">
+  <button onclick="closeFocus()">✕ Close</button>
+  <h1 id="focusTitle">Today's lesson</h1>
+  <p id="focusAssignment"></p>
+  <div class="section-title">Practice timer</div>
+  <div class="timer"><div class="timer-display" id="timerDisplay">05:00</div><button class="primary" onclick="startTimer(5)">5 min</button><button onclick="startTimer(10)">10 min</button><button onclick="stopTimer()">Stop</button></div>
+  <div class="section-title">Today's tasks</div><div id="focusTasks"></div>
+  <div class="section-title">Free resources</div><div id="focusResources"></div>
+ </div>
+</div>
+<div class="focus-mode" id="keyboardMode">
+ <div class="focus-inner">
+  <button onclick="closeKeyboard()">✕ Close</button>
+  <h1>🎹 Mini keyboard</h1>
+  <p>Tap keys to hear their notes. Use it to find notes from today's lesson.</p>
+  <div class="keyboard" id="keyboard"></div>
+  <div class="tip">This is a practice aid, not a replacement for your digital piano.</div>
+ </div>
+</div>
+<div class="focus-mode" id="achievementMode">
+ <div class="focus-inner">
+  <button onclick="closeAchievements()">✕ Close</button>
+  <h1>🏆 Achievements</h1>
+  <div class="achievements" id="achievements"></div>
+ </div>
+</div>
+</main>
+
+<script>
+const resources={
+ theory:["musictheory.net — Lessons","https://www.musictheory.net/lessons","Theory"],
+ theoryex:["musictheory.net — Exercises","https://www.musictheory.net/exercises","Ear/Reading"],
+ nanny:["Piano Nanny","https://www.pianonanny.com/","Beginner"],
+ openstudio:["Open Studio Jazz — YouTube","https://www.youtube.com/@OpenStudioJazz","Jazz"],
+ aimee:["Aimee Nolte — YouTube","https://www.youtube.com/@AimeeNolteMusic","Jazz"],
+ mangold:["MangoldProject — YouTube","https://www.youtube.com/@MangoldProject","Blues/Jazz"],
+ pianote:["Pianote — Free Lessons","https://www.pianote.com/blog/","Free lessons"],
+ blues:["Pianote — Free Blues Guide","https://www.pianote.com/blog/how-to-play-blues-piano-beginner-guide/","Blues"]
+};
+const weeks=[
+["Week 1 — Keyboard fundamentals",1,"Find your way around the keyboard and play simple melodies."],
+["Week 2 — Left hand",8,"Read bass clef and begin coordinating both hands."],
+["Week 3 — Major chords",15,"Learn C, F and G and start changing chords smoothly."],
+["Week 4 — Inversions",22,"Learn nearby chord shapes—the first big jazz-friendly skill."],
+["Week 5 — C major scale",29,"Learn your first full scale and connect it to chords."],
+["Week 6 — Rhythm",36,"Build the groove skills that matter for blues and rock."],
+["Week 7 — 12-bar blues",43,"Learn the I–IV–V blues progression and a basic groove."],
+["Week 8 — Blues improvisation",50,"Use the C blues scale to create simple phrases."],
+["Week 9 — Rock accompaniment",57,"Build bass + chord patterns and rhythmic accompaniment."],
+["Week 10 — Songs",64,"Learn two songs you genuinely enjoy."],
+["Week 11 — Seventh chords",71,"Learn Cmaj7, Dm7, G7 and your first ii–V–I."],
+["Week 12 — C Jam Blues",78,"Combine melody, chords and improvisation."],
+];
+
+const daily=[
+["Learn keyboard layout + musical alphabet. Find every C. Learn finger numbers.","Piano Nanny","theory"],
+["Middle C + five-finger position. Play C-D-E-F-G ascending/descending.","Piano Nanny","theory"],
+["Learn quarter, half and whole notes. Clap rhythms before playing.","musictheory.net","theory"],
+["Begin reading treble clef. Learn C-D-E-F-G.","Piano Nanny","theory"],
+["Right-hand five-finger exercise with metronome at 60 BPM.","Piano Nanny","theory"],
+["Play 2–3 very simple melodies with your right hand.","Piano Nanny","theory"],
+["REST — listen to 20–30 minutes of piano, blues or rock.","Listening","theory"],
+["Learn bass clef: C-D-E-F-G.","Piano Nanny","theory"],
+["Left-hand five-finger position.","Piano Nanny","theory"],
+["Right-hand C major five-finger exercise.","Piano Nanny","theory"],
+["Left-hand C major five-finger exercise.","Piano Nanny","theory"],
+["Alternate simple patterns between hands.","Piano Nanny","theory"],
+["Try a very easy two-hand piece.","Piano Nanny","theory"],
+["REST — listen and mentally follow the piano part.","Listening","theory"],
+["Learn C major triad: C-E-G.","musictheory.net","theory"],
+["Learn F major triad: F-A-C.","musictheory.net","theory"],
+["Learn G major triad: G-B-D.","musictheory.net","theory"],
+["Practice C → F → C.","musictheory.net","theory"],
+["Practice C → G → C.","musictheory.net","theory"],
+["Practice C → F → G → C.","musictheory.net","theory"],
+["REST — play your favorite song slowly if you can.","Listening","theory"],
+["C major: root position + 1st inversion.","musictheory.net","theory"],
+["C major: learn 2nd inversion.","musictheory.net","theory"],
+["F major inversions.","musictheory.net","theory"],
+["G major inversions.","musictheory.net","theory"],
+["Find the closest inversion when moving C → F.","musictheory.net","theory"],
+["C → F → G → C using closest inversions.","musictheory.net","theory"],
+["REST — listen for chord movement in a favorite recording.","Listening","theory"],
+["Learn right-hand C major scale.","musictheory.net","theory"],
+["Learn left-hand C major scale.","musictheory.net","theory"],
+["Hands separately with metronome.","musictheory.net","theory"],
+["Slowly combine hands.","musictheory.net","theory"],
+["C major scale + C/F/G chords.","musictheory.net","theory"],
+["Scale → chord → scale exercises.","musictheory.net","theory"],
+["REST.","Listening","theory"],
+["Quarter-note rhythm. Count out loud.","musictheory.net","theory"],
+["Eighth notes: 1 & 2 & 3 & 4 &.","musictheory.net","theory"],
+["Clap rhythms before playing them.","musictheory.net","theory"],
+["C chord with several different rhythms.","YouTube","theory"],
+["C → F → G using rhythmic patterns.","YouTube","theory"],
+["Play along with a slow metronome/backing track.","YouTube","theory"],
+["REST — listen to blues and rock and tap the beat.","Listening","theory"],
+["Learn C7.","Pianote","blues"],
+["Learn F7.","Pianote","blues"],
+["Learn G7.","Pianote","blues"],
+["Play the 12-bar C blues slowly.","Pianote","blues"],
+["Add a simple left-hand bass.","Pianote","blues"],
+["Play along with a C blues backing track.","YouTube","blues"],
+["REST — listen to a blues pianist.","Listening","blues"],
+["Memorize C blues scale: C-Eb-F-F#-G-Bb.","Pianote","blues"],
+["Play the C blues scale ascending/descending.","Pianote","blues"],
+["Improvise using only C, Eb and G.","YouTube","blues"],
+["Add F and Bb.","YouTube","blues"],
+["Add F# and experiment with passing notes.","YouTube","blues"],
+["Improvise over a 12-bar blues.","YouTube","blues"],
+["REST — listen to blues and notice phrase endings.","Listening","blues"],
+["Learn C-G-Am-F chords.","YouTube","rock"],
+["Practice C-G-Am-F inversions.","YouTube","rock"],
+["Add left-hand bass notes.","YouTube","rock"],
+["Add rhythmic patterns.","YouTube","rock"],
+["Try octave bass.","YouTube","rock"],
+["Play along with a slow rock/pop backing track.","YouTube","rock"],
+["REST.","Listening","rock"],
+["Choose Song 1. Learn its chords.","YouTube","songs"],
+["Song 1 — practice rhythm.","YouTube","songs"],
+["Song 1 — hands together.","YouTube","songs"],
+["Choose Song 2. Learn its chords.","YouTube","songs"],
+["Song 2 — practice rhythm.","YouTube","songs"],
+["Play both songs from beginning to end.","YouTube","songs"],
+["REST — listen to your songs and tap along.","Listening","songs"],
+["Learn Cmaj7.","Open Studio Jazz","jazz"],
+["Learn Dm7.","Open Studio Jazz","jazz"],
+["Learn G7.","Open Studio Jazz","jazz"],
+["Practice Dm7 → G7.","Open Studio Jazz","jazz"],
+["Practice Dm7 → G7 → Cmaj7.","Open Studio Jazz","jazz"],
+["Learn close/nearby voicings.","Aimee Nolte","jazz"],
+["REST — listen to jazz and follow the piano.","Listening","jazz"],
+["Listen to several versions of C Jam Blues.","YouTube","jazz"],
+["Learn the C Jam Blues melody.","YouTube","jazz"],
+["Learn the chord progression.","Open Studio Jazz","jazz"],
+["Melody + chords.","Open Studio Jazz","jazz"],
+["Improvise using the C blues scale.","YouTube","jazz"],
+["Full performance: intro → melody → solo → melody → ending.","YouTube","jazz"],
+["🎉 Record yourself and celebrate 84 days!","Listening","jazz"]
+];
+
+function getDay(){
+  let d=Number(localStorage.getItem("pianoDay")||1);
+  return Math.min(84,Math.max(1,d));
+}
+let current=getDay();
+let state=JSON.parse(localStorage.getItem("pianoState")||"{}");
+
+function save(){localStorage.setItem("pianoState",JSON.stringify(state));localStorage.setItem("pianoDay",current);updateStats();renderWeeks();}
+function key(d){return "d"+d}
+function tasksFor(d){
+  return [
+    {id:"warm",text:"Warm-up / technique (5 min)"},
+    {id:"theory",text:"Theory / reading (10 min)"},
+    {id:"chords",text:"Scales / chords (10 min)"},
+    {id:"music",text:"Song / repertoire (10 min)"},
+    {id:"play",text:"Blues / jazz / improvisation (10 min)"}
+  ];
+}
+function getState(d){return state[key(d)]||{tasks:{},notes:""}}
+function render(){
+  const [name,start,goal]=weeks.find(w=>current>=w[1] && current<=w[1]+6);
+  const item=daily[current-1]; const s=getState(current);
+  let tasks=tasksFor(current);
+  document.getElementById("lesson").innerHTML=`
+    <h1>Day ${current} — ${name.split(" — ")[1]}</h1>
+    <p class="goal">${goal}</p>
+    <div class="tip"><b>Today's assignment:</b> ${item[0]}<br><span class="small">Resource: ${item[1]}</span></div>
+    <div class="section-title">Practice checklist</div>
+    ${tasks.map(t=>`<label class="task"><input type="checkbox" ${s.tasks[t.id]?"checked":""} onchange="toggleTask('${t.id}',this.checked)"><span>${t.text}</span></label>`).join("")}
+    <div class="section-title">Today's specific focus</div>
+    <div class="task"><span>🎯</span><span>${item[0]}</span></div>
+    <div class="section-title">Useful free resources</div>
+    ${resourceLinks(current,item[2]).join("")}
+    <div class="section-title">Notes</div>
+    <textarea placeholder="Write what felt easy, difficult, or what you want to remember..." oninput="saveNote(this.value)">${escapeHtml(s.notes||"")}</textarea>
+    <div class="small" style="margin-top:8px">Progress saves automatically on this device.</div>`;
+  renderWeeks(); updateStats();
+}
+function resourceLinks(d,type){
+  let arr=[];
+  arr.push(resources.theory);
+  if(d<=28) arr.push(resources.nanny);
+  if(type==="blues") arr.push(resources.blues,resources.mangold);
+  if(type==="jazz") arr.push(resources.openstudio,resources.aimee,resources.mangold);
+  if(type==="rock"||type==="songs") arr.push(["YouTube search — beginner piano backing tracks","https://www.youtube.com/results?search_query=beginner+piano+backing+track","Play along"]);
+  if(d>=50) arr.push(resources.theoryex);
+  return [...new Map(arr.map(x=>[x[1],x])).values()].map(x=>`<div class="resource"><div><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></div><span class="tag">${x[2]}</span></div>`);
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function toggleTask(id,val){let s=getState(current);s.tasks[id]=val;state[key(current)]=s;save();render()}
+function saveNote(v){let s=getState(current);s.notes=v;state[key(current)]=s;localStorage.setItem("pianoState",JSON.stringify(state))}
+function dayDone(d){let s=getState(d), t=tasksFor(d);return t.every(x=>s.tasks[x.id])}
+function renderWeeks(){
+ document.getElementById("weekList").innerHTML=weeks.map(w=>{
+  let days="";
+  for(let d=w[1];d<w[1]+7;d++) days+=`<button class="daybtn ${d===current?"active ":""}${dayDone(d)?"done":""}" onclick="selectDay(${d})"><span><span class="daynum">Day ${d}</span><br><span class="small">${daily[d-1][0].slice(0,42)}${daily[d-1][0].length>42?"…":""}</span></span><span class="check">${dayDone(d)?"✓":""}</span></button>`;
+  return `<div class="week"><h3>${w[0]}</h3>${days}</div>`
+ }).join("");
+}
+function selectDay(d){current=d;save();render()}
+function previousDay(){selectDay(Math.max(1,current-1))}
+function nextDay(){selectDay(Math.min(84,current+1))}
+function goToday(){
+  let d=Object.keys(state).map(k=>+k.slice(1)).filter(d=>d>=1&&d<=84).find(d=>!dayDone(d));
+  selectDay(d||1);
+}
+function updateStats(){
+ let done=0,total=84*5,checked=0;
+ for(let d=1;d<=84;d++){if(dayDone(d))done++;let s=getState(d);checked+=tasksFor(d).filter(t=>s.tasks[t.id]).length}
+ let pct=Math.round(checked/total*100);
+ document.getElementById("doneStat").textContent=done;
+ document.getElementById("taskStat").textContent=pct+"%";
+ document.getElementById("overallText").textContent=`${done} / 84 days`;
+ document.getElementById("percent").textContent=Math.round(done/84*100)+"%";
+ document.getElementById("overallBar").style.width=Math.round(done/84*100)+"%";
+ let streak=0;for(let d=84;d>=1;d--){if(dayDone(d))streak++;else if(streak>0)break}
+ document.getElementById("streakStat").textContent=streak;
+}
+function resetProgress(){if(confirm("Reset all checkmarks and notes?")){state={};current=1;save();render()}}
+render();
+
+// V2 state
+let timerId=null,timerSeconds=300;
+function openFocus(){
+ const item=daily[current-1];
+ document.getElementById("focusTitle").textContent=`Day ${current} — ${weeks.find(w=>current>=w[1]&&current<=w[1]+6)[0].split(" — ")[1]}`;
+ document.getElementById("focusAssignment").textContent=item[0];
+ const s=getState(current);
+ document.getElementById("focusTasks").innerHTML=tasksFor(current).map(t=>`<label class="task focus-task"><input type="checkbox" ${s.tasks[t.id]?"checked":""} onchange="toggleTask('${t.id}',this.checked);openFocus()"><span>${t.text}</span></label>`).join("");
+ document.getElementById("focusResources").innerHTML=resourceLinks(current,item[2]).join("");
+ document.getElementById("focusMode").classList.add("open");
+}
+function closeFocus(){document.getElementById("focusMode").classList.remove("open");stopTimer()}
+function startTimer(min){stopTimer();timerSeconds=min*60;updateTimer();timerId=setInterval(()=>{timerSeconds--;updateTimer();if(timerSeconds<=0){stopTimer();alert("🎉 Practice timer finished! Great work.")}},1000)}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function updateTimer(){let m=Math.floor(timerSeconds/60),s=timerSeconds%60;document.getElementById("timerDisplay").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`}
+function showKeyboard(){buildKeyboard();document.getElementById("keyboardMode").classList.add("open")}
+function closeKeyboard(){document.getElementById("keyboardMode").classList.remove("open")}
+function buildKeyboard(){
+ const el=document.getElementById("keyboard");el.innerHTML="";
+ const notes=["C","D","E","F","G","A","B","C","D","E","F","G","A","B"];
+ notes.forEach((n,i)=>{let w=document.createElement("div");w.className="white";w.innerHTML=`<span>${n}</span>`;w.onclick=()=>playNote(n+(i<7?4:5));el.appendChild(w)});
+ const blackAt=[0,1,3,4,5,7,8,10,11,12];
+ blackAt.forEach(i=>{let b=document.createElement("div");b.className="black";b.style.left=`calc(${(i+.65)*100/14}% - 3.5%)`;let note=["C#","D#","F#","G#","A#","C#","D#","F#","G#","A#"][blackAt.indexOf(i)];b.onclick=(e)=>{e.stopPropagation();playNote(note+(i<7?4:5))};el.appendChild(b)});
+}
+function playNote(note){
+ try{
+  const A=new (window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator(),g=A.createGain();
+  o.type="triangle";o.frequency.value=440*Math.pow(2,(midi(note)-69)/12);g.gain.setValueAtTime(.001,A.currentTime);g.gain.exponentialRampToValueAtTime(.25,A.currentTime+.01);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.7);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+.75);
+ }catch(e){}
+}
+function midi(n){let m=n.match(/^([A-G]#?)(\d)$/),map={"C":0,"C#":1,"D":2,"D#":3,"E":4,"F":5,"F#":6,"G":7,"G#":8,"A":9,"A#":10,"B":11};return (parseInt(m[2])+1)*12+map[m[1]]}
+function showAchievements(){renderAchievements();document.getElementById("achievementMode").classList.add("open")}
+function closeAchievements(){document.getElementById("achievementMode").classList.remove("open")}
+function renderAchievements(){
+ let done=0;for(let d=1;d<=84;d++)if(dayDone(d))done++;
+ const badges=[
+  ["🌱 First Step","Complete Day 1",done>=1],
+  ["🔥 Week One","Complete 7 days",done>=7],
+  ["🎼 Chord Builder","Complete Day 28",done>=28],
+  ["🥁 Groove Starter","Complete Day 42",done>=42],
+  ["🎸 Blues Player","Complete Day 56",done>=56],
+  ["🎹 Rock Ready","Complete Day 70",done>=70],
+  ["🎷 Jazz Curious","Complete Day 77",done>=77],
+  ["🏆 84-Day Finisher","Complete all 84 days",done>=84]
+ ];
+ document.getElementById("achievements").innerHTML=badges.map(b=>`<div class="badge ${b[2]?"":"locked"}"><b>${b[0]}</b><span>${b[1]} ${b[2]?"✓":"🔒"}</span></div>`).join("");
+}
+</script>
+</body>
+</html></style>
